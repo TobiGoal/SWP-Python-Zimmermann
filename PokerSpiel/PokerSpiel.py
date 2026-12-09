@@ -85,7 +85,7 @@ def checkStraight(gezogeneKarten : list[int], farb_anzahl : int) -> bool:
         zahl.append(x)
     zahl.sort()
 
-    if zahl == [0, 1, 2, 3, farb_anzahl - 1]:
+    if zahl == [0, 1, 2, 3, 5]:
         return True
 
     for i in range(4):
@@ -125,13 +125,43 @@ def checkTwoPair(gezogeneKarten : list[int], farb_anzahl : int) -> bool:
     paare = sum(zahlen.count(zahl) == 2 for zahl in set(zahlen))
     return paare == 2
 
+def statistik(ergebnisse : dict, wahrscheinlichkeiten : dict, anzahl : int, maxAbstand : float):
+    for hand, count in ergebnisse.items():
+        simuliert = (count / anzahl) * 100
+        theoretisch = wahrscheinlichkeiten[hand]
+        differenz = simuliert - theoretisch
+        realistisch = ("Nicht Plausible", "Plausible")[abs(differenz) < maxAbstand]
+        print(
+            f"{hand}: {count} | simuliert: {simuliert:.2f}%"
+            f" | theoretisch: {theoretisch:.2f}%"
+            f" | Differenz: {differenz:+.2f} Prozentpunkte"
+            f" | Realistisch: {realistisch}"
+        )
+
 def main():
     anzahl = int(input("Geben Sie die Anzahl der Simulationen ein: "))
     farb_anzahl = 13
+    maxAbstand = 0.5
+    wahrscheinlichkeiten = {
+        "Royal Flush": 0.000154,
+        "Straight Flush": 0.00139,
+        "Vierling": 0.02401,
+        "Full House": 0.1441,
+        "Flush": 0.1965,
+        "Straight": 0.3925,
+        "Drilling": 2.1128,
+        "Two Pair": 4.7539,
+        "Pair": 42.2569,
+        "High Card": 50.1177,
+    }
     ergebnisse = pokersimulation(anzahl, farb_anzahl)
-    for hand, count in ergebnisse.items():
-        prozent = (count / anzahl) * 100
-        print(f"{hand}: {count} ({prozent:.2f}%)")
+    statistik(ergebnisse, wahrscheinlichkeiten, anzahl, maxAbstand)
+    #for hand, count in ergebnisse.items():
+        #prozent = (count / anzahl) * 100
+        #print(f"{hand}: {count} ({prozent:.2f}%)")
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:
+        print(f"Ein Fehler ist aufgetreten: {e}")
